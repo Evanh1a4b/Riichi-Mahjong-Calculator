@@ -21,9 +21,10 @@ function analyze(input){
 
 function compare(input){
  const o={...root.Rules.custom,seat:28,round:27,honba:0,sticks:0,riichi:0,ippatsu:false,event:'',ura:'',kind:'waits',...input},base={...o,riichi:0,ippatsu:false,ura:'',knownUra:o.ura};
+ if(![0,1,2].includes(o.riichi))throw Error('analysisInvalidConditions');
  const actual=analyze(base),before={...base};let selectedCode=null;
  if(o.kind==='complete'){const h=E.parse(o.hand),win=E.parse(o.win)[0],index=h.findIndex(x=>x.t===win.t&&x.red===win.red);h.splice(index,1);before.kind='waits';before.hand=h.map(code).join('');selectedCode=code(win);}
- const waits=o.kind==='complete'?analyze(before):actual,defs=[{id:'dama',riichi:0},{id:'riichi',riichi:1},...(o.includeDouble?[{id:'double',riichi:2}]:[])];
+ const waits=o.kind==='complete'?analyze(before):actual,defs=[{id:'dama',riichi:0},{id:'riichi',riichi:1},...(o.includeDouble||o.riichi===2?[{id:'double',riichi:2}]:[])];
  const rows=waits.rows.map(row=>({...row,actual:code(row.tile)===selectedCode,scenarios:{}}));if(selectedCode&&!rows.some(row=>code(row.tile)===selectedCode))rows.push({...actual.rows[0],actual:true,scenarios:{}});
  const ranges={};
  for(const def of defs){let reason=null;if(def.riichi&&!actual.closed)reason='open';else if(def.riichi&&['tenhou','chiihou'].includes(o.event))reason='event';else if(def.riichi===2&&!o.doubleRiichiAllowed||def.riichi&&o.ippatsu&&!o.ippatsuAllowed)reason='rule';else if(def.riichi&&o.ippatsu&&o.event==='rinshan')reason='event';
@@ -32,7 +33,9 @@ function compare(input){
   if(o.furiten)for(const row of rows)row.scenarios[def.id].ron={status:'notAvailable',reason:'furiten'};
   ranges[def.id]={};for(const method of ['ron','tsumo']){const scored=rows.filter(r=>r.scenarios[def.id][method].status==='win'),values=scored.map(r=>r.scenarios[def.id][method].result.total),min=values.length?Math.min(...values):null,max=values.length?Math.max(...values):null;ranges[def.id][method]={min,max,count:scored.length,lowTiles:scored.filter(r=>r.scenarios[def.id][method].result.total===min).map(r=>code(r.tile)),highTiles:scored.filter(r=>r.scenarios[def.id][method].result.total===max).map(r=>code(r.tile))};for(const row of scored){const x=row.scenarios[def.id][method];x.rank=scored.length===1?'only':min===max?'same':x.result.total===max?'high':x.result.total===min?'low':'middle';}}
  }
- return {kind:o.kind,rows,closed:actual.closed,selectedCode,definitions:defs,ranges,compare:true};
+ const currentDeclaration=['dama','riichi','double'][o.riichi];
+ for(const row of rows){row.ron=row.scenarios[currentDeclaration].ron;row.tsumo=row.scenarios[currentDeclaration].tsumo;}
+ return {kind:o.kind,rows,closed:actual.closed,selectedCode,currentDeclaration,definitions:defs.map(d=>({...d,current:d.id===currentDeclaration})),ranges,compare:true};
 }
 root.HandAnalysis={analyze,compare,code};if(typeof module!=='undefined')module.exports=root.HandAnalysis;
 })(typeof window!=='undefined'?window:globalThis);
