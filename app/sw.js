@@ -1,4 +1,4 @@
-const CACHE='riichi-iphone-v22';
+const CACHE='riichi-iphone-v23';
 const OPTIONAL=['./vision/mahjong-nano.onnx','./vision/ort.wasm.min.js','./vision/ort-wasm-simd-threaded.mjs','./vision/ort-wasm-simd-threaded.wasm'];
 const ASSETS=['./vision-core.js','./photo-scanner.js','./vision-worker.js','./analysis.html','./analysis.js','./analysis-engine.js','./comeback.js','./desktop.html','./desktop.css','./','./index.html','./app.css','./app.js','./i18n.js','./rules.js','./engine.js','./manual-engine.js','./direct-engine.js','./ledger.js','./hand.html','./hand.js','./ios-compat.js','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS))));

@@ -13,6 +13,7 @@ function decode(data,dims,box,threshold=.35){if(dims.length!==3||dims[0]!==1||di
  const rows=[];for(const c of kept.sort((a,b)=>a.y+a.h/2-b.y-b.h/2)){const cy=c.y+c.h/2;let row=rows.find(r=>Math.abs(r.cy-cy)<Math.min(r.height,c.h)*.5);if(!row){row={cy,height:c.h,items:[]};rows.push(row);}row.items.push(c);row.cy=row.items.reduce((s,t)=>s+t.y+t.h/2,0)/row.items.length;}
  return rows.flatMap(r=>r.items.sort((a,b)=>a.x-b.x));
 }
+function acceptsImage(file){return !!file&&Number.isFinite(file.size)&&file.size>0&&file.size<=20*1024*1024&&(typeof file.type==='string'&&file.type.startsWith('image/')||(!file.type||file.type==='application/octet-stream')&&/\.(jpe?g|png|webp|avif|heic|heif)$/i.test(file.name||''));}
 function validate(tiles,{limit=14,existing=[],rules={}}={}){if(!Array.isArray(tiles)||tiles.length<1||tiles.length>limit)throw Error('photoCount');const counts=Array(34).fill(0),reds=Array(34).fill(0);for(const x of [...existing,...tiles]){if(!Number.isInteger(x.t)||x.t<0||x.t>33||typeof x.red!=='boolean'||x.red&&(x.t>=27||x.t%9!==4))throw Error('photoInvalid');counts[x.t]++;reds[x.t]+=Number(x.red);}if(counts.some(n=>n>4))throw Error('analysisTooMany');for(let s=0;s<3;s++){const t=s*9+4,limit=rules[['redM','redP','redS'][s]]??1;if(reds[t]>limit||counts[t]-reds[t]>4-limit)throw Error('analysisRedLimit');}return tiles.map(x=>({t:x.t,red:x.red}));}
-root.PhotoVision={labels,tile,letterbox,decode,iou,validate};if(typeof module!=='undefined')module.exports=root.PhotoVision;
+root.PhotoVision={labels,tile,letterbox,decode,iou,validate,acceptsImage};if(typeof module!=='undefined')module.exports=root.PhotoVision;
 })(typeof self!=='undefined'?self:globalThis);

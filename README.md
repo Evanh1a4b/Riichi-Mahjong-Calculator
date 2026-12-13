@@ -127,3 +127,9 @@ npm test
 首次联网下载约22 MB本地模型和运行库；照片不上传，不需要API密钥。照片不能确认立直、和牌方式、暗杠性质或和牌张，这些条件仍需手动选择。识别可能出错，尤其白板、赤五、反光或模糊牌面。单文件离线版请通过界面链接使用网页版拍照；解压后的文件夹版需HTTP服务。原有手动点选和计分不受影响。
 
 开发者部署：运行 `node tools/fetch-vision-assets.cjs` 获取并校验本地识别模型及运行库，再以HTTP服务提供 app/。大文件作为固定版本依赖下载；网站与下载ZIP已包含完整资源。
+
+
+### Device compatibility / 设备兼容性（2026-12-13）
+Photo recognition runs locally using single-threaded ONNX WebAssembly. Use a current Safari on iPhone/iPad/macOS, Chrome on Android/desktop, or Edge/Firefox on desktop. Recognition and importing were exercised in the desktop Chromium test environment; responsive layout was checked at 320, 360, 390, 768, 1024 and 1366 px widths. These are viewport tests, not physical-device or Safari/Firefox engine tests. Direct camera capture depends on the browser/device; Choose photo is the fallback on desktops or browsers that do not provide a camera option. Use the HTTPS website rather than opening the portable file for photo recognition. JPEG/PNG/WebP are the safest interchange formats; HEIC requires browser decoding support. First use downloads about22 MB.
+
+Cross-device fixes: honor hidden file controls, accept image filenames when mobile file pickers omit the MIME type, and reserve display safe-area padding.

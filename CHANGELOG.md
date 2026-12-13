@@ -71,3 +71,9 @@
 - 旋转、裁剪、置信阈值、低置信提示、逐张纠错和漏牌补录；必须核对再录入。
 - 支持手牌、副露编辑区、表／里指示牌的替换和追加，校验四枚及赤牌数量，保留撤销。照片录入不结算牌桌。
 - 模型和运行库按需加载，主页面不预下载大文件；保留来源及许可证。
+
+## 2026-12-13 Cross-device photo input compatibility
+
+- Hide native fallback inputs reliably despite shared form styles.
+- Accept supported image extensions when device file pickers omit MIME metadata.
+- Add safe-area padding and viewport-height fallback; document tested viewports versus untested physical devices.
